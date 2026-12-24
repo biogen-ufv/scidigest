@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: scidigest-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-scidigest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scidigest_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-scidigest}
+    volumes:
+      - scidigest_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scidigest} -d ${POSTGRES_DB:-scidigest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - scidigest-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scidigest-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-scidigest}:${POSTGRES_PASSWORD:-scidigest_dev_password}@db:5432/${POSTGRES_DB:-scidigest}
+      APP_BASE_URL: ${APP_BASE_URL:-https://biogen.crp.ufv.br/scidigest}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Somente localhost; exposição externa recomendada via reverse proxy (Apache/Nginx com TLS)
+      - "127.0.0.1:${BACKEND_PORT:-8531}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - scidigest-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ""
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/scidigest}
+    container_name: scidigest-frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+      NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/scidigest}
+      NEXT_PUBLIC_APP_BASE_URL: ${APP_BASE_URL:-https://biogen.crp.ufv.br/scidigest}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Somente localhost; exposição externa recomendada via reverse proxy (Apache/Nginx com TLS)
+      - "127.0.0.1:${FRONTEND_PORT:-8530}:3000"
+    networks:
+      - scidigest-net
+
+volumes:
+  scidigest_pgdata:
+
+networks:
+  scidigest-net:
+    driver: bridge

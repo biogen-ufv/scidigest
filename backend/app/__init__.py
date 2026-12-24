@@ -1,0 +1,1 @@
+"""SciDigest backend application package."""

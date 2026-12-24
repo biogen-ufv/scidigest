@@ -102,13 +102,13 @@ export interface TriggerCurationResponse {
 }
 
 export const DAY_OPTIONS = [
-  { value: 0, label: "Segunda-feira" },
-  { value: 1, label: "Terça-feira" },
-  { value: 2, label: "Quarta-feira" },
-  { value: 3, label: "Quinta-feira" },
-  { value: 4, label: "Sexta-feira" },
-  { value: 5, label: "Sábado" },
-  { value: 6, label: "Domingo" },
+  { value: 0, label: "Monday" },
+  { value: 1, label: "Tuesday" },
+  { value: 2, label: "Wednesday" },
+  { value: 3, label: "Thursday" },
+  { value: 4, label: "Friday" },
+  { value: 5, label: "Saturday" },
+  { value: 6, label: "Sunday" },
 ];
 
 export const SOURCE_OPTIONS: Array<{
@@ -116,24 +116,24 @@ export const SOURCE_OPTIONS: Array<{
   label: string;
   desc: string;
 }> = [
-  { id: "openalex", label: "OpenAlex", desc: "Base aberta global multidisciplinar com DOI e periódicos" },
+  { id: "openalex", label: "OpenAlex", desc: "Global multidisciplinary open database with DOIs and journals" },
   {
     id: "semantic_scholar",
     label: "Semantic Scholar",
-    desc: "Grafo acadêmico multidisciplinar da AllenAI com resumos e citações",
+    desc: "AllenAI's multidisciplinary academic graph with abstracts and citations",
   },
   {
     id: "europepmc",
     label: "Europe PMC",
-    desc: "PubMed + texto completo PMC + preprints (bioRxiv, medRxiv)",
+    desc: "PubMed + PMC full text + preprints (bioRxiv, medRxiv)",
   },
-  { id: "pubmed", label: "PubMed (NCBI)", desc: "Ciências biológicas, medicina e saúde" },
+  { id: "pubmed", label: "PubMed (NCBI)", desc: "Life sciences, medicine and health" },
   {
     id: "scielo",
     label: "SciELO",
-    desc: "Periódicos científicos de acesso aberto do Brasil, América Latina e Ibéria",
+    desc: "Open access journals from Brazil, Latin America and Iberia",
   },
-  { id: "arxiv", label: "arXiv", desc: "Preprints de computação, física, biologia quantitativa" },
+  { id: "arxiv", label: "arXiv", desc: "Preprints in computer science, physics, quantitative biology" },
 ];
 
 export const DEFAULT_SOURCES: string[] = SOURCE_OPTIONS.map((opt) => opt.id);
@@ -162,7 +162,7 @@ export const COMMON_TIMEZONES = [
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    let message = `Erro HTTP ${res.status}`;
+    let message = `HTTP error ${res.status}`;
     try {
       const data = await res.json();
       if (typeof data?.detail === "string") {
@@ -219,7 +219,7 @@ export async function deleteSubscription(manageToken: string): Promise<void> {
     method: "DELETE",
   });
   if (!res.ok && res.status !== 204) {
-    throw new Error(`Falha ao excluir assinatura (HTTP ${res.status})`);
+    throw new Error(`Could not delete the subscription (HTTP ${res.status})`);
   }
 }
 
@@ -265,7 +265,7 @@ export async function runCurationAndWait(
   let digest = started.digest;
   while (digest.status === "generating") {
     if (Date.now() > deadline) {
-      throw new Error("A curadoria está demorando mais que o esperado; confira a página de resumos mais tarde.");
+      throw new Error("The curation is taking longer than expected; check the digest page later.");
     }
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
     digest = await fetchManagedDigest(manageToken, started.digest.id);
@@ -275,15 +275,15 @@ export async function runCurationAndWait(
 
 export function describeFinishedDigest(digest: WeeklyDigestDetail): string {
   if (digest.status === "failed") {
-    return digest.error_message || "A curadoria falhou; tente novamente mais tarde.";
+    return digest.error_message || "The curation failed; please try again later.";
   }
   const emailPart: Record<string, string> = {
-    sent: "E-mail enviado.",
-    failed: "Falha ao enviar o e-mail.",
-    skipped: "Nenhum e-mail enviado.",
+    sent: "E-mail sent.",
+    failed: "Could not send the e-mail.",
+    skipped: "No e-mail sent.",
     pending: "",
   };
-  return `Edição ${digest.week_key} gerada com ${digest.article_count} artigo(s). ${
+  return `Issue ${digest.week_key} generated with ${digest.article_count} article(s). ${
     emailPart[digest.email_status] ?? ""
   }`.trim();
 }

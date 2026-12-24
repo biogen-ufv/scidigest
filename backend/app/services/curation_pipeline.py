@@ -111,7 +111,7 @@ class CurationPipeline:
             db, subscription, week_key=week_key, is_manual=is_manual
         )
         if already_existed:
-            return digest, False, "Digest semanal já gerado anteriormente."
+            return digest, False, "This week's digest was already generated."
         return await self.execute_digest(
             db,
             subscription,
@@ -138,7 +138,7 @@ class CurationPipeline:
 
         if is_manual and has_active_generation(db, subscription.id, now):
             raise CurationInProgressError(
-                "Já existe uma curadoria em andamento para esta assinatura; aguarde a conclusão."
+                "A curation is already running for this subscription; wait for it to finish."
             )
 
         if is_manual:
@@ -197,7 +197,7 @@ class CurationPipeline:
                     break
                 resolved_week_key = next_manual_week_key(db, subscription.id, base_week)
         if digest is None:
-            raise CurationInProgressError("Não foi possível reservar a edição; tente novamente.")
+            raise CurationInProgressError("Could not reserve the issue; please try again.")
         db.refresh(digest)
         return digest, False
 
@@ -256,14 +256,14 @@ class CurationPipeline:
             if not deduped_candidates:
                 digest.status = "empty"
                 digest.executive_overview = (
-                    "Nenhum artigo novo inédito foi encontrado na janela recente para este tópico. "
-                    "O histórico de semanas anteriores continua disponível abaixo."
+                    "No new article was found for this topic in the recent time window. "
+                    "The history of previous weeks is still available below."
                 )
                 digest.article_count = 0
                 digest.email_status = "skipped"
                 db.commit()
                 db.refresh(digest)
-                return digest, False, "Nenhum artigo novo encontrado nesta execução."
+                return digest, False, "No new article found in this run."
 
             # 3. Synthesize structured summaries via Gemini
             synthesis = await self.gemini.synthesize_verified_digest(
@@ -334,7 +334,7 @@ class CurationPipeline:
             digest.status = "ready" if persisted_articles else "empty"
             synthesis_err = getattr(self.gemini, "last_synthesis_error", None)
             if synthesis_err:
-                digest.error_message = f"Modo de contingência: {synthesis_err}"[:1000]
+                digest.error_message = f"Fallback mode: {synthesis_err}"[:1000]
             if not persisted_articles:
                 digest.email_status = "skipped"
 
@@ -352,7 +352,7 @@ class CurationPipeline:
                 sent, message = await self.dispatch_digest_email(db, subscription, digest)
                 return digest, sent, message
 
-            return digest, False, "Digest gerado e aguardando horário agendado de envio."
+            return digest, False, "Digest generated, waiting for the scheduled delivery time."
 
         except Exception as exc:
             logger.exception("Curation pipeline failed for subscription=%s: %s", subscription.id, exc)
@@ -362,12 +362,12 @@ class CurationPipeline:
                 digest_ref.status = "failed"
                 # error_message is shown on the public digest page: keep internals in the logs only.
                 digest_ref.error_message = (
-                    f"Falha interna na curadoria ({type(exc).__name__}). Tente novamente mais tarde."
+                    f"Internal curation failure ({type(exc).__name__}). Please try again later."
                 )
                 digest_ref.email_status = "skipped"
                 db.commit()
                 db.refresh(digest_ref)
-                return digest_ref, False, "Erro na curadoria; os detalhes foram registrados no log do servidor."
+                return digest_ref, False, "Curation error; details were written to the server log."
             raise
 
     async def dispatch_digest_email(
@@ -379,7 +379,7 @@ class CurationPipeline:
         if digest.status != "ready" or digest.article_count == 0:
             digest.email_status = "skipped"
             db.commit()
-            return False, "Digest sem novos artigos; e-mail ignorado."
+            return False, "Digest has no new articles; e-mail skipped."
 
         sent, message = await self.email_service.send_digest_email(
             subscription=subscription,

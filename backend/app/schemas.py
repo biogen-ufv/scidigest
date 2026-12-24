@@ -18,7 +18,7 @@ def _clean_topic(v: str) -> str:
     # Collapsing whitespace also strips CR/LF, preventing broken e-mail Subject headers.
     cleaned = " ".join(v.split())
     if len(cleaned) < 3:
-        raise ValueError("O tópico deve ter pelo menos 3 caracteres.")
+        raise ValueError("The topic must have at least 3 characters.")
     return cleaned
 
 
@@ -28,7 +28,7 @@ def _clean_string_list(items: list[str]) -> list[str]:
     for item in items:
         s = " ".join(item.split())
         if len(s) > MAX_LIST_ITEM_LENGTH:
-            raise ValueError(f"Cada item deve ter no máximo {MAX_LIST_ITEM_LENGTH} caracteres.")
+            raise ValueError(f"Each item must have at most {MAX_LIST_ITEM_LENGTH} characters.")
         if s and s.lower() not in seen:
             seen.add(s.lower())
             result.append(s)
@@ -38,13 +38,13 @@ def _clean_string_list(items: list[str]) -> list[str]:
 def _clean_sources(items: list[str]) -> list[str]:
     cleaned = [s.strip().lower() for s in items if s.strip().lower() in VALID_SOURCES]
     if not cleaned:
-        raise ValueError(f"Escolha ao menos uma fonte válida: {sorted(VALID_SOURCES)}")
+        raise ValueError(f"Choose at least one valid source: {sorted(VALID_SOURCES)}")
     return list(dict.fromkeys(cleaned))
 
 
 def _clean_time(v: str) -> str:
     if not TIME_PATTERN.match(v.strip()):
-        raise ValueError("preferred_time deve estar no formato HH:MM (00:00 a 23:59).")
+        raise ValueError("preferred_time must be in HH:MM format (00:00 to 23:59).")
     return v.strip()
 
 
@@ -53,14 +53,14 @@ def _clean_timezone(v: str) -> str:
     try:
         ZoneInfo(tz)
     except (ZoneInfoNotFoundError, ValueError) as exc:
-        raise ValueError(f"Fuso horário IANA inválido: {tz}") from exc
+        raise ValueError(f"Invalid IANA time zone: {tz}") from exc
     return tz
 
 
 def _clean_language(v: str) -> str:
     lang = v.strip()
     if not LANGUAGE_PATTERN.match(lang):
-        raise ValueError("language deve ser um código de idioma como 'pt-BR' ou 'en'.")
+        raise ValueError("language must be a language code such as 'en' or 'pt-BR'.")
     return lang
 
 
@@ -72,9 +72,9 @@ class SubscriptionCreate(BaseModel):
     sources: list[str] = Field(
         default_factory=lambda: list(DEFAULT_SOURCES)
     )
-    language: str = Field(default="pt-BR", max_length=16)
-    day_of_week: int = Field(default=0, ge=0, le=6, description="0=Segunda .. 6=Domingo")
-    preferred_time: str = Field(default="08:00", description="Formato HH:MM")
+    language: str = Field(default="en-US", max_length=16)
+    day_of_week: int = Field(default=0, ge=0, le=6, description="0=Monday .. 6=Sunday")
+    preferred_time: str = Field(default="08:00", description="HH:MM format")
     timezone: str = Field(default="America/Sao_Paulo")
     lead_minutes: int = Field(default=30, ge=5, le=120)
     max_articles: int = Field(default=6, ge=1, le=15)
@@ -130,7 +130,7 @@ class SubscriptionUpdate(BaseModel):
     def reject_explicit_null(cls, v):
         # Every column is NOT NULL: an explicit null must be a 422, not a 500 on commit.
         if v is None:
-            raise ValueError("Valor nulo não permitido; omita o campo para não alterá-lo.")
+            raise ValueError("Null is not allowed; omit the field to leave it unchanged.")
         return v
 
     @field_validator("topic")
@@ -283,39 +283,39 @@ class TestEmailResponse(BaseModel):
 class SynthesizedArticleSchema(BaseModel):
     candidate_id: str = Field(
         ...,
-        description="Exatamente o candidate_id fornecido na lista de entrada para este artigo.",
+        description="Exactly the candidate_id given in the input list for this article.",
     )
     bibliographic_reference: str = Field(
         ...,
-        description="Referência bibliográfica completa (formato APA/ABNT com autores, ano, título, periódico e DOI/URL fornecidos).",
+        description="Full bibliographic reference (APA style with the authors, year, title, journal and DOI/URL provided).",
     )
     executive_summary: str = Field(
         ...,
-        description="Resumo executivo claro e objetivo em 2-4 frases.",
+        description="Clear, objective executive summary in 2-4 sentences.",
     )
     problem_statement: str = Field(
         ...,
-        description="Problema científico ou lacuna investigada pelo estudo.",
+        description="Scientific problem or gap investigated by the study.",
     )
     methodology: str = Field(
         ...,
-        description="Abordagem experimental, computacional ou revisão adotada pelos autores (detalhe métodos, organismos/amostras, ferramentas e análises descritas no resumo).",
+        description="Experimental, computational or review approach taken by the authors (detail the methods, organisms/samples, tools and analyses described in the abstract).",
     )
     key_findings: list[str] = Field(
         ...,
-        description="Lista de 2 a 4 principais achados concretos do artigo.",
+        description="List of 2 to 4 main concrete findings of the article.",
     )
     limitations_and_impact: str = Field(
         ...,
-        description="Limitações relatadas e impacto científico ou prático.",
+        description="Reported limitations and scientific or practical impact.",
     )
     relevance_to_topic: str = Field(
         ...,
-        description="Por que este estudo é relevante para o tópico pesquisado pelo assinante.",
+        description="Why this study is relevant to the subscriber's topic.",
     )
     relevance_score: float = Field(
         ...,
-        description="Nota de relevância para o tópico do assinante (número de 0.0 a 10.0).",
+        description="Relevance score for the subscriber's topic (number from 0.0 to 10.0).",
     )
 
     @field_validator("key_findings", mode="before")
@@ -328,7 +328,7 @@ class SynthesizedArticleSchema(BaseModel):
         else:
             items = []
         if not items:
-            return ["Principais achados descritos no resumo executivo."]
+            return ["Main findings are described in the executive summary."]
         return items[:5]
 
     @field_validator("relevance_score", mode="before")
@@ -344,9 +344,9 @@ class SynthesizedArticleSchema(BaseModel):
 class DigestSynthesisSchema(BaseModel):
     executive_overview: str = Field(
         ...,
-        description="Panorama executivo semanal em 1 parágrafo conectando os principais avanços selecionados.",
+        description="One-paragraph weekly executive overview connecting the main selected advances.",
     )
     selected_articles: list[SynthesizedArticleSchema] = Field(
         default_factory=list,
-        description="Artigos selecionados e sintetizados exclusivamente a partir dos candidatos fornecidos.",
+        description="Articles selected and summarized exclusively from the candidates provided.",
     )

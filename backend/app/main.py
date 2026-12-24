@@ -38,7 +38,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json" if settings.enable_api_docs else None,
     title="SciDigest API",
-    description="Curadoria científica semanal fundamentada com OpenAlex, PubMed, arXiv, Crossref e Gemini API.",
+    description="Grounded weekly scientific curation with OpenAlex, PubMed, arXiv, Crossref and the Gemini API.",
     version="1.0.0",
     lifespan=lifespan,
 )

@@ -22,20 +22,20 @@ router = APIRouter(prefix="/api/digests", tags=["digests"])
 @router.get("/{access_token}", response_model=DigestPageResponse)
 def get_digest_page(
     access_token: str,
-    week: Optional[str] = Query(default=None, description="Chave da semana (ex.: 2026-W50)"),
+    week: Optional[str] = Query(default=None, description="Week key (e.g. 2026-W50)"),
     source: Optional[str] = Query(
         default=None,
-        description="Filtrar por fonte (openalex, europepmc, pubmed, arxiv, semantic_scholar, scielo)",
+        description="Filter by source (openalex, europepmc, pubmed, arxiv, semantic_scholar, scielo)",
     ),
-    verification: Optional[str] = Query(default=None, description="Filtrar por verificação (verified_doi, etc.)"),
-    q: Optional[str] = Query(default=None, description="Busca textual em título, resumo ou periódico"),
+    verification: Optional[str] = Query(default=None, description="Filter by verification (verified_doi, etc.)"),
+    q: Optional[str] = Query(default=None, description="Text search in title, summary or journal"),
     db: Session = Depends(get_db),
 ) -> DigestPageResponse:
     sub = db.scalar(select(Subscription).where(Subscription.access_token == access_token))
     if not sub:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Página de digest não encontrada.",
+            detail="Digest page not found.",
         )
 
     digests = db.scalars(
@@ -57,7 +57,7 @@ def get_digest_page(
             if not matched:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Edição '{week}' não encontrada para esta assinatura.",
+                    detail=f"Issue '{week}' not found for this subscription.",
                 )
             target_id = matched.id
 

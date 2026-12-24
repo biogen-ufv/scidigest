@@ -25,16 +25,16 @@ def build_digest_email_content(
     manage_url = f"{settings.app_base_url}/manage/{subscription.manage_token}"
 
     count = len(digest.articles)
-    subject = f"[SciDigest] {count} novo(s) artigo(s) em {subscription.topic} ({digest.week_key})"
+    subject = f"[SciDigest] {count} new article(s) on {subscription.topic} ({digest.week_key})"
 
     # Plain-text version
     text_lines = [
-        f"Curadoria Científica Semanal — {subscription.topic}",
-        f"Edição: {digest.week_key}",
+        f"Weekly Scientific Curation — {subscription.topic}",
+        f"Issue: {digest.week_key}",
         "",
-        digest.executive_overview or "Confira os artigos científicos selecionados nesta semana:",
+        digest.executive_overview or "Here are this week's selected scientific articles:",
         "",
-        "REFERÊNCIAS DA SEMANA:",
+        "THIS WEEK'S REFERENCES:",
         "-" * 60,
     ]
     for idx, art in enumerate(digest.articles, start=1):
@@ -46,8 +46,8 @@ def build_digest_email_content(
     text_lines.extend(
         [
             "-" * 60,
-            f"Acesse as análises completas e o histórico semanal: {digest_url}",
-            f"Gerenciar preferências ou pausar assinatura: {manage_url}",
+            f"Full analyses and weekly history: {digest_url}",
+            f"Manage preferences or pause the subscription: {manage_url}",
         ]
     )
     plain_text = "\n".join(text_lines)
@@ -60,11 +60,11 @@ def build_digest_email_content(
         safe_summary = html.escape(art.executive_summary[:260] + ("..." if len(art.executive_summary) > 260 else ""))
         safe_url = html.escape(art.canonical_url, quote=True)
         badge_label = {
-            "verified_doi": "DOI Verificado",
-            "verified_pmid": "PubMed Verificado",
+            "verified_doi": "Verified DOI",
+            "verified_pmid": "Verified PubMed",
             "verified_preprint": "arXiv Preprint",
-            "grounded_web": "Fonte Web Fundamentada",
-        }.get(art.verification_status, "Verificado")
+            "grounded_web": "Grounded Web Source",
+        }.get(art.verification_status, "Verified")
 
         articles_html_items.append(
             f"""
@@ -93,7 +93,7 @@ def build_digest_email_content(
     safe_manage_url = html.escape(manage_url, quote=True)
 
     html_body = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -107,13 +107,13 @@ def build_digest_email_content(
           <tr>
             <td style="background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%); padding: 28px 32px; color: #ffffff;">
               <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #99f6e4; font-weight: 600;">
-                SciDigest &middot; Curadoria Científica Semanal
+                SciDigest &middot; Weekly Scientific Curation
               </div>
               <h1 style="margin: 8px 0 4px 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #ffffff;">
                 {safe_topic}
               </h1>
               <div style="font-size: 13px; color: #cbd5e1;">
-                Edição {html.escape(digest.week_key)} &middot; {count} novo(s) artigo(s) selecionado(s)
+                Issue {html.escape(digest.week_key)} &middot; {count} new article(s) selected
               </div>
             </td>
           </tr>
@@ -129,7 +129,7 @@ def build_digest_email_content(
           <tr>
             <td style="padding: 16px 32px 8px 32px;">
               <div style="font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid #0f766e; padding-bottom: 8px;">
-                Referências encontradas nesta semana
+                References found this week
               </div>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 {''.join(articles_html_items)}
@@ -140,19 +140,19 @@ def build_digest_email_content(
           <tr>
             <td align="center" style="padding: 28px 32px 24px 32px;">
               <a href="{safe_digest_url}" style="display: inline-block; background-color: #0f766e; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px 28px; border-radius: 8px;">
-                Abrir Página Completa de Resumos &rarr;
+                Open Full Digest Page &rarr;
               </a>
               <p style="margin: 12px 0 0 0; font-size: 12px; color: #64748b;">
-                Inclui análise estruturada (problema, metodologia, achados, limitações), filtros por semana e links diretos para os artigos originais.
+                Includes structured analysis (problem, methods, findings, limitations), weekly filters and direct links to the original articles.
               </p>
             </td>
           </tr>
 
           <tr>
             <td style="background-color: #f1f5f9; padding: 18px 32px; font-size: 12px; color: #64748b; text-align: center;">
-              Você recebeu este e-mail por possuir uma assinatura ativa no SciDigest.<br/>
+              You received this e-mail because you have an active SciDigest subscription.<br/>
               <a href="{safe_manage_url}" style="color: #0f766e; text-decoration: underline;">
-                Alterar dia/horário, ajustar palavras-chave ou pausar envios
+                Change day/time, adjust keywords or pause deliveries
               </a>
             </td>
           </tr>
@@ -173,30 +173,30 @@ def build_welcome_email_content(
 ) -> tuple[str, str, str]:
     digest_url = f"{settings.app_base_url}/digest/{subscription.access_token}"
     manage_url = f"{settings.app_base_url}/manage/{subscription.manage_token}"
-    day_names = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
+    day_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     day_label = day_names[subscription.day_of_week % 7]
 
-    subject = f"[SciDigest] Assinatura confirmada: {subscription.topic}"
+    subject = f"[SciDigest] Subscription confirmed: {subscription.topic}"
     plain_text = (
-        f"Sua curadoria científica semanal para '{subscription.topic}' está ativa!\n\n"
-        f"Agendamento: toda {day_label} às {subscription.preferred_time} ({subscription.timezone}).\n"
-        f"Sua página dedicada de resumos: {digest_url}\n"
-        f"Gerenciar assinatura: {manage_url}\n"
+        f"Your weekly scientific curation for '{subscription.topic}' is active!\n\n"
+        f"Schedule: every {day_label} at {subscription.preferred_time} ({subscription.timezone}).\n"
+        f"Your dedicated digest page: {digest_url}\n"
+        f"Manage subscription: {manage_url}\n"
     )
     html_body = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; padding: 24px; background: #f8fafc;">
   <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
-    <h2 style="margin-top: 0; color: #0f766e;">Assinatura SciDigest Confirmada</h2>
-    <p>Sua curadoria semanal para <strong>{html.escape(subscription.topic)}</strong> foi configurada com sucesso.</p>
-    <p><strong>Agendamento:</strong> toda {day_label} às {html.escape(subscription.preferred_time)} ({html.escape(subscription.timezone)}).</p>
+    <h2 style="margin-top: 0; color: #0f766e;">SciDigest Subscription Confirmed</h2>
+    <p>Your weekly curation for <strong>{html.escape(subscription.topic)}</strong> has been set up.</p>
+    <p><strong>Schedule:</strong> every {day_label} at {html.escape(subscription.preferred_time)} ({html.escape(subscription.timezone)}).</p>
     <p style="margin: 24px 0;">
       <a href="{html.escape(digest_url, quote=True)}" style="background: #0f766e; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: 600;">
-        Acessar Página de Resumos
+        Go to Digest Page
       </a>
     </p>
     <p style="font-size: 13px; color: #64748b;">
-      Para editar tópico, horário ou executar uma curadoria manual agora: <a href="{html.escape(manage_url, quote=True)}">Gerenciar Assinatura</a>
+      To edit the topic or time, or to run a manual curation now: <a href="{html.escape(manage_url, quote=True)}">Manage Subscription</a>
     </p>
   </div>
 </body>
@@ -210,32 +210,32 @@ def build_confirmation_email_content(
     settings: Settings,
 ) -> tuple[str, str, str]:
     manage_url = f"{settings.app_base_url}/manage/{subscription.manage_token}"
-    day_names = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
+    day_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     day_label = day_names[subscription.day_of_week % 7]
     ttl = settings.unconfirmed_subscription_ttl_days
 
-    subject = f"[SciDigest] Confirme sua assinatura: {subscription.topic}"
+    subject = f"[SciDigest] Confirm your subscription: {subscription.topic}"
     plain_text = (
-        f"Recebemos um pedido de curadoria científica semanal sobre '{subscription.topic}' "
-        f"para este endereço (toda {day_label} às {subscription.preferred_time}, {subscription.timezone}).\n\n"
-        f"Para confirmar, abra o link abaixo e clique em 'Confirmar assinatura':\n{manage_url}\n\n"
-        f"Se não foi você, ignore este e-mail: nada será enviado e o pedido expira em {ttl} dias.\n"
+        f"We received a request for a weekly scientific curation on '{subscription.topic}' "
+        f"for this address (every {day_label} at {subscription.preferred_time}, {subscription.timezone}).\n\n"
+        f"To confirm, open the link below and click 'Confirm subscription':\n{manage_url}\n\n"
+        f"If this was not you, ignore this e-mail: nothing will be sent and the request expires in {ttl} days.\n"
     )
     html_body = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; padding: 24px; background: #f8fafc;">
   <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
-    <h2 style="margin-top: 0; color: #0f766e;">Confirme sua assinatura SciDigest</h2>
-    <p>Recebemos um pedido de curadoria semanal sobre <strong>{html.escape(subscription.topic)}</strong> para este endereço
-       (toda {day_label} às {html.escape(subscription.preferred_time)}, {html.escape(subscription.timezone)}).</p>
+    <h2 style="margin-top: 0; color: #0f766e;">Confirm your SciDigest subscription</h2>
+    <p>We received a request for a weekly curation on <strong>{html.escape(subscription.topic)}</strong> for this address
+       (every {day_label} at {html.escape(subscription.preferred_time)}, {html.escape(subscription.timezone)}).</p>
     <p style="margin: 24px 0;">
       <a href="{html.escape(manage_url, quote=True)}" style="background: #0f766e; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: 600;">
-        Abrir e confirmar assinatura
+        Open and confirm subscription
       </a>
     </p>
     <p style="font-size: 13px; color: #64748b;">
-      Guarde este e-mail: o link acima também serve para gerenciar ou cancelar a assinatura.
-      Se não foi você, ignore esta mensagem: nada será enviado e o pedido expira em {ttl} dias.
+      Keep this e-mail: the link above also lets you manage or cancel the subscription.
+      If this was not you, ignore this message: nothing will be sent and the request expires in {ttl} days.
     </p>
   </div>
 </body>
@@ -282,7 +282,7 @@ class EmailService:
         html_body: str,
     ) -> tuple[bool, str]:
         if not self.settings.is_smtp_configured:
-            msg = "SMTP não configurado (defina SMTP_USERNAME e SMTP_PASSWORD no .env para envio via Gmail)."
+            msg = "SMTP not configured (set SMTP_USERNAME and SMTP_PASSWORD in .env to send through Gmail)."
             logger.info("Skipping email to %s: %s", to_email, msg)
             return False, msg
 
@@ -295,9 +295,9 @@ class EmailService:
                 html_body=html_body,
             )
             logger.info("Email sent successfully to %s (subject=%r)", to_email, subject)
-            return True, "E-mail enviado com sucesso."
+            return True, "E-mail sent successfully."
         except Exception as exc:
-            err = f"Falha ao enviar e-mail via SMTP ({self.settings.smtp_host}:{self.settings.smtp_port}): {exc}"
+            err = f"Failed to send e-mail through SMTP ({self.settings.smtp_host}:{self.settings.smtp_port}): {exc}"
             logger.error(err)
             return False, err
 

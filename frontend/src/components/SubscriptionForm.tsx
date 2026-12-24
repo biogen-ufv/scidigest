@@ -18,7 +18,7 @@ export function SubscriptionForm() {
   const [topic, setTopic] = useState("");
   const [keywordsText, setKeywordsText] = useState("");
   const [sources, setSources] = useState<string[]>(DEFAULT_SOURCES);
-  const [language, setLanguage] = useState("pt-BR");
+  const [language, setLanguage] = useState("en-US");
   const [dayOfWeek, setDayOfWeek] = useState(0);
   const [preferredTime, setPreferredTime] = useState("08:00");
   const [timezone, setTimezone] = useState("America/Sao_Paulo");
@@ -51,7 +51,7 @@ export function SubscriptionForm() {
     e.preventDefault();
     setError(null);
     if (sources.length === 0) {
-      setError("Selecione pelo menos uma fonte científica.");
+      setError("Select at least one scientific source.");
       return;
     }
     setSubmitting(true);
@@ -77,7 +77,7 @@ export function SubscriptionForm() {
       });
       setCreated(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao criar assinatura.");
+      setError(err instanceof Error ? err.message : "Could not create the subscription.");
     } finally {
       setSubmitting(false);
     }
@@ -91,7 +91,7 @@ export function SubscriptionForm() {
       const digest = await runCurationAndWait(created.manage_token, { send_email: true });
       setRunResultMsg(describeFinishedDigest(digest));
     } catch (err) {
-      setRunResultMsg(err instanceof Error ? err.message : "Erro ao executar curadoria.");
+      setRunResultMsg(err instanceof Error ? err.message : "Could not run the curation.");
     } finally {
       setRunningFirst(false);
     }
@@ -105,15 +105,12 @@ export function SubscriptionForm() {
             ✉
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Confirme seu e-mail</h2>
+            <h2 className="text-xl font-bold text-slate-900">Confirm your e-mail</h2>
             <p className="text-sm text-slate-600 mt-1">
-              Enviamos uma mensagem para <strong>{created.email}</strong> com o link para confirmar a
-              assinatura de <strong>{created.topic}</strong>. Os envios semanais só começam depois da
-              confirmação.
+              We sent a message to <strong>{created.email}</strong> with a link to confirm the subscription to <strong>{created.topic}</strong>. Weekly deliveries only start after confirmation.
             </p>
             <p className="text-xs text-slate-500 mt-3">
-              Guarde esse e-mail: o mesmo link serve para gerenciar ou cancelar a assinatura. Não
-              chegou? Confira a caixa de spam.
+              Keep that e-mail: the same link lets you manage or cancel the subscription. Not there? Check your spam folder.
             </p>
           </div>
         </div>
@@ -130,11 +127,11 @@ export function SubscriptionForm() {
             ✓
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Assinatura Científica Criada!</h2>
+            <h2 className="text-xl font-bold text-slate-900">Subscription created!</h2>
             <p className="text-sm text-slate-600 mt-1">
-              Tópico <strong>{created.topic}</strong> agendado para toda{" "}
+              Topic <strong>{created.topic}</strong> scheduled for every{" "}
               <strong>
-                {dayLabel} às {created.preferred_time}
+                {dayLabel} at {created.preferred_time}
               </strong>{" "}
               ({created.timezone}).
             </p>
@@ -144,7 +141,7 @@ export function SubscriptionForm() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Página Dedicada de Resumos (compartilhável)
+              Dedicated Digest Page (shareable)
             </div>
             <Link
               href={`/digest/${created.access_token}`}
@@ -156,7 +153,7 @@ export function SubscriptionForm() {
 
           <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
             <div className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-              Link Privado de Gerenciamento (guarde este link)
+              Private Management Link (keep this link)
             </div>
             <Link
               href={`/manage/${created.manage_token}`}
@@ -180,21 +177,21 @@ export function SubscriptionForm() {
             onClick={handleRunFirstCuration}
             className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-semibold text-sm transition-colors shadow-sm"
           >
-            {runningFirst ? "Buscando artigos e sintetizando..." : "Executar Primeira Curadoria Agora"}
+            {runningFirst ? "Searching and summarizing..." : "Run First Curation Now"}
           </button>
 
           <Link
             href={`/digest/${created.access_token}`}
             className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors"
           >
-            Abrir Página de Resumos →
+            Open Digest Page →
           </Link>
 
           <Link
             href={`/manage/${created.manage_token}`}
             className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-colors"
           >
-            Gerenciar Assinatura
+            Manage Subscription
           </Link>
 
           <button
@@ -205,7 +202,7 @@ export function SubscriptionForm() {
             }}
             className="ml-auto text-sm text-slate-500 hover:text-slate-800 underline"
           >
-            Criar outra assinatura
+            Create another subscription
           </button>
         </div>
       </div>
@@ -222,9 +219,9 @@ export function SubscriptionForm() {
       className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6"
     >
       <div>
-        <h2 className="text-xl font-bold text-slate-900">Configure sua Curadoria Semanal</h2>
+        <h2 className="text-xl font-bold text-slate-900">Set up your Weekly Curation</h2>
         <p className="text-sm text-slate-500 mt-1">
-          Receba semanalmente apenas artigos inéditos, validados por DOI/metadados acadêmicos e sintetizados de forma estruturada.
+          Every week, receive only new articles, validated by DOI/academic metadata and summarized in a structured form.
         </p>
       </div>
 
@@ -237,29 +234,29 @@ export function SubscriptionForm() {
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            E-mail de entrega *
+            Delivery e-mail *
           </label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="pesquisador@universidade.edu.br"
+            placeholder="researcher@university.edu"
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
           />
         </div>
 
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Idioma dos resumos
+            Summary language
           </label>
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
           >
-            <option value="pt-BR">Português (Brasil)</option>
             <option value="en-US">English</option>
+            <option value="pt-BR">Português (Brasil)</option>
             <option value="es-ES">Español</option>
           </select>
         </div>
@@ -267,7 +264,7 @@ export function SubscriptionForm() {
 
       <div>
         <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Tema / Tópico de pesquisa *
+          Research topic *
         </label>
         <input
           type="text"
@@ -276,14 +273,14 @@ export function SubscriptionForm() {
           maxLength={300}
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
-          placeholder="Ex.: Mitogenômica e filogenômica de peixes neotropicais com sequenciamento nanopore"
+          placeholder="E.g.: Mitogenomics and phylogenomics of Neotropical fishes with nanopore sequencing"
           className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
         />
       </div>
 
       <div>
         <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-          Palavras-chave complementares <span className="text-slate-400 font-normal">(opcional)</span>
+          Additional keywords <span className="text-slate-400 font-normal">(optional)</span>
         </label>
         <input
           type="text"
@@ -292,12 +289,12 @@ export function SubscriptionForm() {
           placeholder="Oxford Nanopore, mitogenome, eDNA, Characiformes"
           className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
         />
-        <p className="text-xs text-slate-400 mt-1">Separe por vírgulas.</p>
+        <p className="text-xs text-slate-400 mt-1">Separate with commas.</p>
       </div>
 
       <div>
         <label className="block text-sm font-semibold text-slate-800 mb-2">
-          Fontes de descoberta & validação
+          Discovery & validation sources
         </label>
         <div className="grid sm:grid-cols-2 gap-3">
           {SOURCE_OPTIONS.map((opt) => {
@@ -333,7 +330,7 @@ export function SubscriptionForm() {
       <div className="grid sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Dia da semana
+            Day of the week
           </label>
           <select
             value={dayOfWeek}
@@ -350,7 +347,7 @@ export function SubscriptionForm() {
 
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Horário local do e-mail
+            Local e-mail time
           </label>
           <input
             type="time"
@@ -363,7 +360,7 @@ export function SubscriptionForm() {
 
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Fuso horário (IANA)
+            Time zone (IANA)
           </label>
           <select
             value={timezone}
@@ -382,7 +379,7 @@ export function SubscriptionForm() {
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Máximo de artigos por edição ({maxArticles})
+            Maximum articles per issue ({maxArticles})
           </label>
           <input
             type="range"
@@ -396,7 +393,7 @@ export function SubscriptionForm() {
 
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Janela temporal de busca ({lookbackDays} dias)
+            Search window ({lookbackDays} days)
           </label>
           <input
             type="range"
@@ -415,7 +412,7 @@ export function SubscriptionForm() {
           disabled={submitting}
           className="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-semibold text-sm shadow-sm transition-colors"
         >
-          {submitting ? "Criando assinatura..." : "Criar Assinatura e Página de Resumos"}
+          {submitting ? "Creating subscription..." : "Create Subscription and Digest Page"}
         </button>
       </div>
     </form>

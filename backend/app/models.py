@@ -43,7 +43,7 @@ class Subscription(Base):
         default=lambda: ["openalex", "europepmc", "pubmed", "arxiv", "semantic_scholar", "scielo"],
         nullable=False,
     )
-    language: Mapped[str] = mapped_column(String(16), default="pt-BR", nullable=False)
+    language: Mapped[str] = mapped_column(String(16), default="en-US", nullable=False)
 
     # Scheduling in user's local timezone (0 = Monday .. 6 = Sunday)
     day_of_week: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

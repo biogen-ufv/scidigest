@@ -1,101 +1,70 @@
-# SciDigest — Curadoria Científica Semanal Fundamentada
+# SciDigest — Grounded Weekly Scientific Curation
 
-Ferramenta completa, confiável e de baixo custo operacional para curadoria científica semanal com:
+A low-cost tool for weekly scientific curation: it searches academic databases, summarizes only verified articles and delivers them by e-mail and on a web page.
 
-- **Descoberta acadêmica multi-fonte + anti-alucinação**: combina APIs acadêmicas estruturadas (**OpenAlex**, **Semantic Scholar**, **Europe PMC**, **PubMed/NCBI**, **SciELO** e **arXiv**) com validação cruzada e enriquecimento de DOI/metadados via **Crossref**.
-- **Saída Estruturada (Structured Outputs)** com ancoragem de metadados: o Gemini recebe apenas candidatos verificados identificados por `candidate_id` e retorna JSON estrito (`DigestSynthesisSchema`). DOI, autores, periódico, data e URL canônica são sempre ancorados no registro verificado, eliminando referências inventadas.
-- **Idempotência e Deduplicação Semanal**: chave única `(subscription_id, article_hash)` em `sent_articles` (prioridade DOI → arXiv ID → PMID → URL normalizada) e `(subscription_id, week_key)` em `weekly_digests`.
-- **Agendamento em 2 Fases por Fuso Horário do Usuário**:
-  1. **Preparação** (~30 min antes do horário local `preferred_time` no fuso IANA da assinatura): busca, valida, sintetiza e publica na página web.
-  2. **Disparo** (no horário local escolhido): envia e-mail limpo com referências da semana e CTA para a página dedicada de resumos.
-- **Entrega via Gmail SMTP (Senha de App)**: suporte pronto a `smtp.gmail.com` (STARTTLS porta 587 ou SSL porta 465).
+This is the **English version** (branch `english`). The Portuguese version is on branch `main`.
 
----
+- **Multi-source academic discovery with anti-hallucination safeguards**: combines structured academic APIs (**OpenAlex**, **Semantic Scholar**, **Europe PMC**, **PubMed/NCBI**, **SciELO** and **arXiv**) with cross-validation and DOI/metadata enrichment through **Crossref**.
+- **Structured outputs with metadata anchoring**: Gemini receives only verified candidates, identified by `candidate_id`, and returns strict JSON (`DigestSynthesisSchema`). DOI, authors, journal, date and canonical URL always come from the verified record.
+- **Idempotency and weekly deduplication**: unique key `(subscription_id, article_hash)` in `sent_articles` (priority DOI → arXiv ID → PMID → normalized URL) and `(subscription_id, week_key)` in `weekly_digests`.
+- **Two-phase scheduling in the user's time zone**:
+  1. **Preparation** (about 30 minutes before the local `preferred_time`): searches, validates, summarizes and publishes the web page.
+  2. **Delivery** (at the chosen local time): sends an e-mail with the week's references and a link to the digest page.
+- **Delivery through Gmail SMTP (App Password)**: STARTTLS on port 587 or SSL on port 465.
 
-## Estrutura do Projeto
+Summaries are written in English by default; Portuguese and Spanish can be chosen when subscribing.
+
+## Project structure
 
 ```text
 scidigest/
-├── docker-compose.yml        # PostgreSQL 16 + FastAPI Backend + Next.js Frontend
-├── .env.example              # Variáveis de ambiente (Gemini, Gmail App Password, Postgres)
-├── apache-scidigest.conf     # Exemplo de VirtualHost Apache com proxy reverso HTTPS
+├── docker-compose.yml        # PostgreSQL 16 + FastAPI backend + Next.js frontend
+├── .env.example              # Environment variables (Gemini, Gmail App Password, Postgres)
+├── apache-scidigest.conf     # Example Apache HTTPS reverse proxy
 ├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
 │   ├── app/
-│   │   ├── main.py           # FastAPI + lifespan (init DB + APScheduler)
-│   │   ├── config.py         # Pydantic Settings
-│   │   ├── database.py       # SQLAlchemy 2.0
-│   │   ├── models.py         # Subscription, WeeklyDigest, ArticleSummary, SentArticle
-│   │   ├── schemas.py        # Schemas API + Schemas JSON estritos do Gemini
-│   │   ├── utils/
-│   │   │   └── normalization.py   # Canonicalização DOI/arXiv/URL e hash SHA-256
-│   │   ├── connectors/
-│   │   │   ├── openalex.py         # OpenAlex Works API
-│   │   │   ├── semantic_scholar.py # Semantic Scholar Academic Graph API (bulk search)
-│   │   │   ├── europepmc.py        # Europe PMC REST API (PubMed + PMC + bioRxiv/medRxiv)
-│   │   │   ├── pubmed.py           # NCBI E-utilities (esearch + efetch XML)
-│   │   │   ├── scielo.py           # SciELO (via membros oficiais SciELO na Crossref API)
-│   │   │   ├── arxiv.py            # arXiv Atom API
-│   │   │   ├── crossref.py         # Verificação e enriquecimento de DOI via Crossref
-│   │   │   └── aggregator.py       # Fan-out paralelo, merge e deduplicação
-│   │   ├── services/
-│   │   │   ├── gemini_curator.py     # Tradução de termos e Structured Outputs (JSON estrito)
-│   │   │   ├── curation_pipeline.py  # Pipeline idempotente completo
-│   │   │   ├── email_service.py      # Envio Gmail SMTP (Senha de App) + template HTML
-│   │   │   └── scheduler.py          # Agendador semanal por fuso horário
-│   │   └── routers/
-│   │       ├── health.py
-│   │       ├── subscriptions.py
-│   │       └── digests.py
-│   └── tests/                # Suíte pytest (normalização, conectores, pipeline, scheduler, API)
+│   │   ├── connectors/       # Academic APIs, aggregation and DOI verification
+│   │   ├── services/         # Gemini curator, curation pipeline, e-mail, scheduler
+│   │   ├── routers/          # health, subscriptions, digests
+│   │   └── utils/            # DOI/arXiv/URL normalization, rate limiting
+│   └── tests/                # pytest suite
 └── frontend/
-    ├── Dockerfile
     └── src/
-        ├── app/
-        │   ├── page.tsx                  # Cadastro de assinaturas
-        │   ├── digest/[token]/page.tsx   # Página dedicada de resumos e histórico semanal
-        │   ├── manage/[token]/page.tsx   # Gerenciamento, disparo manual e teste SMTP
-        │   └── api/[...path]/route.ts    # Proxy dinâmico para o backend FastAPI
+        ├── app/              # Signup, digest and management pages; API proxy
         └── components/
 ```
 
----
+## Running with Docker Compose
 
-## Como Subir com Docker Compose
-
-1. **Crie o `.env` a partir do modelo:**
+1. Create `.env` from the template:
    ```bash
-   cd /home/doctor/scidigest
    cp .env.example .env
    ```
-
-2. **Preencha no `.env`:**
-   - `GEMINI_API_KEY`: sua chave da [Google AI Studio](https://aistudio.google.com/apikey)
-   - `GEMINI_MODEL`: modelo suportado na sua conta (padrão `gemini-2.5-flash`)
-   - `SMTP_USERNAME` e `SMTP_PASSWORD`: seu e-mail Gmail e uma **Senha de App** (16 caracteres gerada em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) com 2FA ativo)
-   - `APP_BASE_URL`: URL pública do seu serviço (ex.: `https://scidigest.seudominio.com` ou `http://localhost:8530`)
-   - `POSTGRES_PASSWORD`: senha segura para o banco
-
-3. **Construa e inicie os containers:**
+2. Fill in:
+   - `GEMINI_API_KEY`: your [Google AI Studio](https://aistudio.google.com/apikey) key
+   - `SMTP_USERNAME` and `SMTP_PASSWORD`: your Gmail address and an [App Password](https://myaccount.google.com/apppasswords) (requires 2-step verification)
+   - `APP_BASE_URL`: public URL of your service (e.g. `https://scidigest.example.org` or `http://localhost:8530`)
+   - `POSTGRES_PASSWORD`: a strong database password
+3. Build and start:
    ```bash
    docker compose up -d --build
    ```
+4. Open the frontend at <http://127.0.0.1:8530/scidigest> (the path follows `NEXT_PUBLIC_BASE_PATH`).
 
-4. **Acesse localmente (ou via proxy Apache HTTPS):**
-   - Frontend Next.js: `http://127.0.0.1:8530`
-   - Backend FastAPI / OpenAPI Docs: `http://127.0.0.1:8531/docs`
+Ports are bound to `127.0.0.1` only and PostgreSQL stays on the internal Docker network. Use [`apache-scidigest.conf`](./apache-scidigest.conf) to publish it over HTTPS.
 
-> **Segurança:** por padrão, `docker-compose.yml` expõe as portas apenas em `127.0.0.1` (`8530` e `8531`) e mantém o PostgreSQL isolado na rede interna do Docker. Use o modelo [`apache-scidigest.conf`](./apache-scidigest.conf) para publicar com HTTPS.
+The container names and ports are the same as in the Portuguese version. To run both on one host, change `container_name` and the ports in one of them.
 
----
-
-## Executando os Testes do Backend
+## Backend tests
 
 ```bash
-cd /home/doctor/scidigest/backend
+cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 pytest -v
 ```
+
+## Citation and license
+
+See [CITATION.cff](CITATION.cff). Released under the [MIT License](LICENSE).

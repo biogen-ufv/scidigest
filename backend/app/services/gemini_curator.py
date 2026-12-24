@@ -229,13 +229,13 @@ class GeminiCuratorService:
 
         if not candidates:
             return DigestSynthesisSchema(
-                executive_overview="Nenhum artigo novo correspondente aos critérios e à janela temporal foi encontrado nesta semana.",
+                executive_overview="No new article matching the criteria and the time window was found this week.",
                 selected_articles=[],
             )
 
         if not self.is_configured:
             logger.info("GEMINI_API_KEY not configured; using deterministic fallback synthesis.")
-            self.last_synthesis_error = "GEMINI_API_KEY não configurada."
+            self.last_synthesis_error = "GEMINI_API_KEY is not configured."
             return self._fallback_synthesis(
                 topic=topic,
                 candidates=candidates[:max_articles],
@@ -282,40 +282,40 @@ class GeminiCuratorService:
                 "candidate_id": c.candidate_id,
                 "title": c.title,
                 "authors": c.authors[:8],
-                "journal": c.journal or "Não especificado",
-                "published_date": c.published_date or "Não informada",
+                "journal": c.journal or "Not specified",
+                "published_date": c.published_date or "Not reported",
                 "doi": c.doi,
                 "canonical_url": c.canonical_url,
                 "source_platform": c.source_platform,
                 "verification_status": c.verification_status,
-                "abstract": c.abstract[:2500] if c.abstract else "Resumo indisponível na fonte; baseie-se apenas no título e metadados sem especular.",
+                "abstract": c.abstract[:2500] if c.abstract else "Abstract not available from the source; rely only on the title and metadata, without speculating.",
             }
             for c in pool
         ]
 
         prompt = f"""
-Você é um editor científico sênior responsável por produzir um relatório semanal detalhado e rigoroso no idioma "{language}".
+You are a senior scientific editor responsible for a detailed, rigorous weekly report written in the language "{language}".
 
-Tópico de pesquisa do assinante: {topic}
-Palavras-chave de interesse: {", ".join(keywords) if keywords else "nenhuma especificada"}
-Quantidade máxima de artigos a selecionar: até {min(max_articles, len(pool))} artigos mais relevantes.
+Subscriber's research topic: {topic}
+Keywords of interest: {", ".join(keywords) if keywords else "none specified"}
+Maximum number of articles to select: up to {min(max_articles, len(pool))} of the most relevant ones.
 
-ARTIGOS CANDIDATOS VERIFICADOS (FONTE ÚNICA DE VERDADE):
+VERIFIED CANDIDATE ARTICLES (SOLE SOURCE OF TRUTH):
 {json.dumps(serialized_candidates, ensure_ascii=False, indent=2)}
 
-REGRAS ESTRITAS:
-1. Selecione EXCLUSIVAMENTE artigos da lista acima usando exatamente o mesmo `candidate_id`.
-2. NUNCA invente artigos, autores, resultados numéricos, DOIs ou URLs que não estejam nos candidatos fornecidos.
-3. Para `bibliographic_reference`, monte a citação completa fiel aos autores, ano, título, periódico e DOI/URL fornecidos.
-4. Para cada artigo selecionado, redija uma análise científica substantiva e aprofundada no idioma "{language}" com base no título e no resumo fornecidos:
-   - `executive_summary`: resumo executivo objetivo e completo (3-4 frases explicando contexto, o que foi feito e conclusão principal).
-   - `problem_statement`: qual problema científico, questão biológica/técnica ou lacuna de conhecimento o estudo aborda.
-   - `methodology`: extraia e descreva em detalhes os aspectos metodológicos presentes no resumo (ex.: delineamento experimental/observacional, organismos/amostras, tecnologias de sequenciamento ou plataformas, ferramentas computacionais, modelos estatísticos ou protocolos). Apenas se o resumo for realmente vazio ou não mencionar nenhum método, informe explicitamente o que pode ser inferido do título e que o resumo da fonte não detalhou os métodos.
-   - `key_findings`: lista de 2 a 4 principais resultados, métricas ou contribuições concretas observáveis no resumo.
-   - `limitations_and_impact`: limitações apontadas ou implícitas no escopo do estudo e seu impacto científico/prático para a área.
-   - `relevance_to_topic`: conexão direta e específica com o tópico e palavras-chave do assinante.
-   - `relevance_score`: nota numérica de 0.0 a 10.0.
-5. Ordene `selected_articles` do mais relevante para o menos relevante.
+STRICT RULES:
+1. Select ONLY articles from the list above, using exactly the same `candidate_id`.
+2. NEVER invent articles, authors, numerical results, DOIs or URLs that are not in the candidates provided.
+3. For `bibliographic_reference`, build the full citation faithful to the authors, year, title, journal and DOI/URL provided.
+4. For each selected article, write a substantive, in-depth scientific analysis in the language "{language}" based on the title and abstract provided:
+   - `executive_summary`: objective, complete executive summary (3-4 sentences on context, what was done and the main conclusion).
+   - `problem_statement`: the scientific problem, biological/technical question or knowledge gap the study addresses.
+   - `methodology`: extract and describe in detail the methods stated in the abstract (e.g. experimental/observational design, organisms/samples, sequencing technologies or platforms, computational tools, statistical models or protocols). Only if the abstract is really empty or mentions no method, state what can be inferred from the title and that the source abstract did not detail the methods.
+   - `key_findings`: list of 2 to 4 main results, metrics or concrete contributions found in the abstract.
+   - `limitations_and_impact`: limitations stated or implied by the study's scope, and its scientific/practical impact on the field.
+   - `relevance_to_topic`: direct, specific connection to the subscriber's topic and keywords.
+   - `relevance_score`: numerical score from 0.0 to 10.0.
+5. Order `selected_articles` from most to least relevant.
 """.strip()
 
         client = self._get_client()
@@ -349,7 +349,7 @@ REGRAS ESTRITAS:
                         )
                     return result
                 except Exception as exc:
-                    err_summary = f"{model_name} (tentativa {attempt}/{max_attempts}): {_format_concise_error(exc)}"
+                    err_summary = f"{model_name} (attempt {attempt}/{max_attempts}): {_format_concise_error(exc)}"
                     errors_by_model.append(err_summary)
                     transient = _is_transient_api_error(exc)
                     logger.warning("Gemini synthesis attempt failed: %s", err_summary)
@@ -370,7 +370,7 @@ REGRAS ESTRITAS:
         raw_text = getattr(response, "text", "") or ""
         json_blob = _extract_json_block(raw_text) or raw_text
         if not json_blob.strip():
-            raise ValueError("Resposta vazia retornada pela API Gemini.")
+            raise ValueError("The Gemini API returned an empty response.")
         return DigestSynthesisSchema.model_validate_json(json_blob)
 
     @staticmethod
@@ -384,18 +384,18 @@ REGRAS ESTRITAS:
     ) -> DigestSynthesisSchema:
         if not api_configured:
             contingency_note = (
-                "Síntese gerada em modo de contingência (configure GEMINI_API_KEY no .env para análise aprofundada por IA)."
+                "Summary generated in fallback mode (set GEMINI_API_KEY in .env for in-depth AI analysis)."
             )
             limitations_note = (
-                "Análise detalhada de limitações disponível após configuração de GEMINI_API_KEY."
+                "Detailed analysis of limitations is available once GEMINI_API_KEY is configured."
             )
         else:
-            short_reason = error_reason or "erro temporário na API Gemini"
+            short_reason = error_reason or "temporary Gemini API error"
             contingency_note = (
-                f"Síntese gerada em modo de contingência devido à indisponibilidade temporária da API Gemini ({short_reason})."
+                f"Summary generated in fallback mode because the Gemini API is temporarily unavailable ({short_reason})."
             )
             limitations_note = (
-                "Não foi possível concluir a análise aprofundada via IA nesta execução; tente reexecutar manualmente em alguns instantes."
+                "The in-depth AI analysis could not be completed in this run; try running it again manually in a few moments."
             )
 
         items: list[SynthesizedArticleSchema] = []
@@ -406,21 +406,21 @@ REGRAS ESTRITAS:
             summary_text = (
                 abstract_snippet
                 if abstract_snippet
-                else "Resumo completo disponível diretamente na publicação original através do link verificado."
+                else "The full abstract is available in the original publication through the verified link."
             )
             items.append(
                 SynthesizedArticleSchema(
                     candidate_id=c.candidate_id,
                     bibliographic_reference=c.format_fallback_citation(),
                     executive_summary=summary_text,
-                    problem_statement=f"Estudo recente relacionado ao tema '{topic}'.",
-                    methodology="Análise metodológica automática indisponível no modo de contingência; consulte o resumo acima ou o artigo original.",
+                    problem_statement=f"Recent study related to the topic '{topic}'.",
+                    methodology="Automatic analysis of methods is not available in fallback mode; see the summary above or the original article.",
                     key_findings=[
-                        f"Publicação verificada via {c.source_platform} ({c.verification_status}).",
+                        f"Publication verified through {c.source_platform} ({c.verification_status}).",
                         contingency_note,
                     ],
                     limitations_and_impact=limitations_note,
-                    relevance_to_topic=f"Selecionado automaticamente pela correspondência direta com '{topic}'.",
+                    relevance_to_topic=f"Automatically selected for its direct match with '{topic}'.",
                     relevance_score=round(max(5.0, 9.0 - idx * 0.4), 1),
                 )
             )

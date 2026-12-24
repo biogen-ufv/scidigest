@@ -30,7 +30,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
       });
       setData(payload);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao carregar digest.");
+      setError(err instanceof Error ? err.message : "Could not load the digest.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16">
         <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-red-800">
-          <h2 className="font-bold text-lg">Não foi possível abrir esta página de digest</h2>
+          <h2 className="font-bold text-lg">Could not open this digest page</h2>
           <p className="text-sm mt-1">{error}</p>
         </div>
       </div>
@@ -57,7 +57,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
   if (loading && !data) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center text-slate-500 text-sm">
-        Carregando curadoria científica...
+        Loading scientific curation...
       </div>
     );
   }
@@ -73,7 +73,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
       <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-teal-900 text-white p-6 sm:p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-semibold uppercase tracking-widest text-teal-300">
-            Digest Científico Semanal
+            Weekly Scientific Digest
           </span>
           <span
             className={`px-3 py-1 rounded-full text-xs font-semibold ${
@@ -82,7 +82,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
                 : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
             }`}
           >
-            {subscription.is_active ? "Ativo" : "Pausado"} · Toda {dayLabel} às{" "}
+            {subscription.is_active ? "Active" : "Paused"} · Every {dayLabel} at{" "}
             {subscription.preferred_time} ({subscription.timezone})
           </span>
         </div>
@@ -99,7 +99,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
             </span>
           ))}
           <span className="ml-auto text-xs text-slate-300">
-            {available_weeks.length} edição(ões) · {total_sent_articles} artigo(s) únicos curados
+            {available_weeks.length} issue(s) · {total_sent_articles} unique article(s) curated
           </span>
         </div>
       </section>
@@ -108,17 +108,17 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
       <section className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
         <div className="flex-1 min-w-[200px]">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Edição / Semana
+            Issue / Week
           </label>
           <select
             value={selectedWeek || selected_digest?.week_key || ""}
             onChange={(e) => setSelectedWeek(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
           >
-            {available_weeks.length === 0 && <option value="">Nenhuma edição gerada ainda</option>}
+            {available_weeks.length === 0 && <option value="">No issue generated yet</option>}
             {available_weeks.map((wk) => (
               <option key={wk.id} value={wk.week_key}>
-                {wk.week_key} ({wk.article_count} artigos){wk.is_manual ? " · Manual" : ""}
+                {wk.week_key} ({wk.article_count} articles){wk.is_manual ? " · Manual" : ""}
               </option>
             ))}
           </select>
@@ -126,14 +126,14 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
 
         <div className="w-full lg:w-44">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Plataforma
+            Platform
           </label>
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
           >
-            <option value="">Todas as fontes</option>
+            <option value="">All sources</option>
             <option value="openalex">OpenAlex</option>
             <option value="semantic_scholar">Semantic Scholar</option>
             <option value="europepmc">Europe PMC</option>
@@ -145,30 +145,30 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
 
         <div className="w-full lg:w-48">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Verificação
+            Verification
           </label>
           <select
             value={verificationFilter}
             onChange={(e) => setVerificationFilter(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
           >
-            <option value="">Todos os selos</option>
-            <option value="verified_doi">DOI Verificado</option>
-            <option value="verified_pmid">PubMed Verificado</option>
-            <option value="verified_preprint">Preprint Verificado</option>
-            <option value="grounded_web">Web Fundamentada</option>
+            <option value="">All badges</option>
+            <option value="verified_doi">Verified DOI</option>
+            <option value="verified_pmid">Verified PubMed</option>
+            <option value="verified_preprint">Verified Preprint</option>
+            <option value="grounded_web">Grounded Web</option>
           </select>
         </div>
 
         <div className="flex-1 min-w-[200px]">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            Filtrar nesta edição
+            Filter this issue
           </label>
           <input
             type="search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Buscar título, periódico ou termo..."
+            placeholder="Search title, journal or term..."
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
           />
         </div>
@@ -177,9 +177,9 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
       {/* Main Content */}
       {!selected_digest ? (
         <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-2">
-          <h2 className="text-lg font-bold text-slate-800">Aguardando primeira edição semanal</h2>
+          <h2 className="text-lg font-bold text-slate-800">Waiting for the first weekly issue</h2>
           <p className="text-sm text-slate-500 max-w-lg mx-auto">
-            Assim que o agendador executar a curadoria (ou quando você disparar uma execução manual no link de gerenciamento), os artigos verificados e seus resumos aparecerão automaticamente aqui.
+            As soon as the scheduler runs the curation (or when you start a manual run from the management link), the verified articles and their summaries will appear here.
           </p>
         </div>
       ) : (
@@ -188,10 +188,10 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
           <section className="bg-teal-50/70 border border-teal-200 rounded-2xl p-6 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold uppercase tracking-wider text-teal-900">
-                Panorama da Edição {selected_digest.week_key}
+                Overview of Issue {selected_digest.week_key}
               </h2>
               <span className="text-xs text-teal-800">
-                Status do e-mail: <strong>{selected_digest.email_status}</strong>
+                E-mail status: <strong>{selected_digest.email_status}</strong>
               </span>
             </div>
             <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
@@ -202,7 +202,7 @@ export function DigestViewer({ accessToken }: { accessToken: string }) {
           {/* Articles List */}
           {selected_digest.articles.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-              Nenhum artigo corresponde aos filtros aplicados nesta edição.
+              No article in this issue matches the filters.
             </div>
           ) : (
             <div className="space-y-5">

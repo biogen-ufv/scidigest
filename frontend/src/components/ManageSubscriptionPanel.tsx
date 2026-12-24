@@ -59,7 +59,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         setLookbackDays(data.lookback_days);
         setIsActive(data.is_active);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Assinatura não encontrada.");
+        setError(err instanceof Error ? err.message : "Subscription not found.");
       } finally {
         setLoading(false);
       }
@@ -92,9 +92,9 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         is_active: isActive,
       });
       setSub(updated);
-      setFeedback("Preferências salvas com sucesso.");
+      setFeedback("Preferences saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao salvar alterações.");
+      setError(err instanceof Error ? err.message : "Could not save the changes.");
     } finally {
       setSaving(false);
     }
@@ -112,7 +112,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         setFeedback(describeFinishedDigest(digest));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao executar curadoria manual.");
+      setError(err instanceof Error ? err.message : "Manual curation failed.");
     } finally {
       setRunning(false);
     }
@@ -125,9 +125,9 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
     try {
       const updated = await confirmSubscription(manageToken);
       setSub(updated);
-      setFeedback("Assinatura confirmada! Os envios semanais estão ativos.");
+      setFeedback("Subscription confirmed! Weekly deliveries are active.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao confirmar assinatura.");
+      setError(err instanceof Error ? err.message : "Could not confirm the subscription.");
     } finally {
       setConfirming(false);
     }
@@ -141,28 +141,28 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
       const res = await sendTestEmail(manageToken);
       setFeedback(res.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao testar envio de e-mail.");
+      setError(err instanceof Error ? err.message : "Could not test e-mail delivery.");
     } finally {
       setTestingEmail(false);
     }
   }
 
   async function handleDelete() {
-    if (!window.confirm("Tem certeza que deseja excluir esta assinatura e todo o histórico?")) {
+    if (!window.confirm("Delete this subscription and its whole history?")) {
       return;
     }
     try {
       await deleteSubscription(manageToken);
       router.push("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao excluir assinatura.");
+      setError(err instanceof Error ? err.message : "Could not delete the subscription.");
     }
   }
 
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
-        Carregando configurações da assinatura...
+        Loading subscription settings...
       </div>
     );
   }
@@ -171,7 +171,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-800">
-          <h2 className="font-bold text-lg">Token inválido ou assinatura removida</h2>
+          <h2 className="font-bold text-lg">Invalid token or removed subscription</h2>
           <p className="text-sm mt-1">{error}</p>
         </div>
       </div>
@@ -191,24 +191,23 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-              Gerenciar Assinatura
+              Manage Subscription
             </span>
             <h1 className="text-2xl font-bold text-slate-900 mt-1">{sub.topic}</h1>
-            <p className="text-sm text-slate-500 mt-0.5">Entrega configurada para {sub.email}</p>
+            <p className="text-sm text-slate-500 mt-0.5">Delivering to {sub.email}</p>
           </div>
           <Link
             href={`/digest/${sub.access_token}`}
             className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
           >
-            Abrir Página de Resumos →
+            Open Digest Page →
           </Link>
         </div>
 
         {!sub.is_confirmed && (
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-amber-900">
-              Esta assinatura ainda não foi confirmada. Confirme para começar a receber a curadoria
-              semanal em <strong>{sub.email}</strong>.
+              This subscription has not been confirmed yet. Confirm it to start receiving the weekly curation at <strong>{sub.email}</strong>.
             </p>
             <button
               type="button"
@@ -216,7 +215,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
               onClick={handleConfirm}
               className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
             >
-              {confirming ? "Confirmando..." : "Confirmar assinatura"}
+              {confirming ? "Confirming..." : "Confirm subscription"}
             </button>
           </div>
         )}
@@ -239,7 +238,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             onClick={handleRunNow}
             className="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
           >
-            {running ? "Executando curadoria..." : "Executar Curadoria Agora"}
+            {running ? "Running curation..." : "Run Curation Now"}
           </button>
 
           <label className="inline-flex items-center gap-2 text-xs text-slate-600">
@@ -249,7 +248,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
               onChange={(e) => setSendEmailOnRun(e.target.checked)}
               className="rounded accent-teal-700"
             />
-            Enviar e-mail ao concluir
+            Send e-mail when done
           </label>
 
           <button
@@ -258,7 +257,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             onClick={handleTestEmail}
             className="ml-auto px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-60 text-slate-700 text-xs font-semibold transition-colors"
           >
-            {testingEmail ? "Enviando teste..." : "Testar E-mail (Gmail SMTP)"}
+            {testingEmail ? "Sending test..." : "Test E-mail (Gmail SMTP)"}
           </button>
         </div>
       </div>
@@ -269,7 +268,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <h2 className="text-lg font-bold text-slate-900">Preferências e Agendamento</h2>
+          <h2 className="text-lg font-bold text-slate-900">Preferences and Schedule</h2>
           <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
             <input
               type="checkbox"
@@ -277,12 +276,12 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
               onChange={(e) => setIsActive(e.target.checked)}
               className="accent-teal-700 w-4 h-4"
             />
-            Assinatura ativa
+            Active subscription
           </label>
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-slate-800 mb-1.5">Tópico</label>
+          <label className="block text-sm font-semibold text-slate-800 mb-1.5">Topic</label>
           <input
             type="text"
             required
@@ -294,7 +293,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
 
         <div>
           <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Palavras-chave (vírgula)
+            Keywords (comma-separated)
           </label>
           <input
             type="text"
@@ -305,7 +304,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-slate-800 mb-2">Fontes</label>
+          <label className="block text-sm font-semibold text-slate-800 mb-2">Sources</label>
           <div className="flex flex-wrap gap-2">
             {SOURCE_OPTIONS.map((opt) => {
               const checked = sources.includes(opt.id);
@@ -331,7 +330,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
 
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Dia</label>
+            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Day</label>
             <select
               value={dayOfWeek}
               onChange={(e) => setDayOfWeek(Number(e.target.value))}
@@ -345,7 +344,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Horário</label>
+            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Time</label>
             <input
               type="time"
               value={preferredTime}
@@ -354,7 +353,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Fuso horário</label>
+            <label className="block text-sm font-semibold text-slate-800 mb-1.5">Time zone</label>
             <select
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
@@ -372,7 +371,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-semibold text-slate-800 mb-1">
-              Máximo de artigos por edição ({maxArticles})
+              Maximum articles per issue ({maxArticles})
             </label>
             <input
               type="range"
@@ -385,7 +384,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-800 mb-1">
-              Janela de busca ({lookbackDays} dias)
+              Search window ({lookbackDays} days)
             </label>
             <input
               type="range"
@@ -404,7 +403,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             onClick={handleDelete}
             className="text-xs font-semibold text-red-600 hover:text-red-800 underline"
           >
-            Excluir assinatura permanentemente
+            Delete subscription permanently
           </button>
 
           <button
@@ -412,7 +411,7 @@ export function ManageSubscriptionPanel({ manageToken }: { manageToken: string }
             disabled={saving}
             className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
           >
-            {saving ? "Salvando..." : "Salvar Alterações"}
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

@@ -65,8 +65,8 @@ class CandidateArticle:
             else:
                 author_str = ", ".join(self.authors)
         else:
-            author_str = "Autores não informados"
-        year = (self.published_date or "")[:4] or "s.d."
+            author_str = "Authors not reported"
+        year = (self.published_date or "")[:4] or "n.d."
         venue = f" {self.journal}." if self.journal else ""
         ref_link = f" https://doi.org/{self.doi}" if self.doi else (f" {self.canonical_url}" if self.canonical_url else "")
         return f"{author_str} ({year}). {self.title}.{venue}{ref_link}".strip()

@@ -87,7 +87,7 @@ def test_signup_with_smtp_withholds_tokens_and_emails_owner(smtp_client, outbox,
     assert len(outbox) == 1
     sub = db_session.query(Subscription).one()
     assert outbox[0]["to"] == "owner@example.org"
-    assert "Confirme" in outbox[0]["subject"]
+    assert "Confirm your subscription" in outbox[0]["subject"]
     assert f"/manage/{sub.manage_token}" in outbox[0]["text"]
 
 

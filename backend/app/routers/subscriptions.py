@@ -60,7 +60,7 @@ def _get_subscription_by_manage_token(db: Session, manage_token: str) -> Subscri
     if not sub:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Assinatura não encontrada para o token informado.",
+            detail="No subscription found for this token.",
         )
     return sub
 
@@ -69,7 +69,7 @@ def _require_confirmed(sub: Subscription) -> None:
     if not sub.is_confirmed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Confirme a assinatura antes de executar curadorias ou enviar e-mails.",
+            detail="Confirm the subscription before running curations or sending e-mails.",
         )
 
 
@@ -117,7 +117,7 @@ async def _run_curation_background(
         if digest and digest.status == "generating":
             digest.status = "failed"
             digest.email_status = "skipped"
-            digest.error_message = "Falha interna na curadoria. Tente novamente mais tarde."
+            digest.error_message = "Internal curation failure. Please try again later."
             db.commit()
     finally:
         db.close()
@@ -135,7 +135,7 @@ def create_subscription(
     enforce(
         signup_limiter,
         client_ip(request),
-        "Muitas assinaturas criadas a partir deste endereço. Tente novamente mais tarde.",
+        "Too many subscriptions created from this address. Please try again later.",
     )
     email = str(payload.email).lower()
     active_for_email = db.scalar(
@@ -146,7 +146,7 @@ def create_subscription(
     if active_for_email >= settings.max_active_subscriptions_per_email:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Limite de assinaturas ativas para este e-mail atingido. Pause ou exclua uma existente.",
+            detail="This e-mail reached the limit of active subscriptions. Pause or delete an existing one.",
         )
 
     needs_confirmation = settings.confirmation_enforced
@@ -269,8 +269,8 @@ def trigger_manual_curation(
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=(
-                f"Limite de {settings.manual_runs_per_subscription_per_day} curadorias manuais "
-                "por dia atingido para esta assinatura."
+                f"Limit of {settings.manual_runs_per_subscription_per_day} manual curations "
+                "per day reached for this subscription."
             ),
         )
 
@@ -287,7 +287,7 @@ def trigger_manual_curation(
     return TriggerCurationResponse(
         digest=WeeklyDigestDetailResponse.model_validate(digest),
         email_dispatched=False,
-        email_message="Curadoria iniciada; acompanhe o andamento nesta página.",
+        email_message="Curation started; follow its progress on this page.",
     )
 
 
@@ -305,7 +305,7 @@ def get_managed_digest(
         .execution_options(populate_existing=True)
     )
     if not digest:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Edição não encontrada.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Issue not found.")
     return WeeklyDigestDetailResponse.model_validate(digest)
 
 
@@ -320,7 +320,7 @@ async def send_test_email(
     enforce(
         test_email_limiter,
         str(sub.id),
-        "Limite de e-mails de teste atingido para esta assinatura. Tente novamente mais tarde.",
+        "Test e-mail limit reached for this subscription. Please try again later.",
     )
     email_service = EmailService(settings)
     sent, message = await email_service.send_welcome_email(subscription=sub)

@@ -12,7 +12,7 @@ async function proxyRequest(
   // Only forward plain path segments: blocks "..", encoded slashes, etc. from reaching
   // backend routes outside /api (e.g. /docs) via URL normalization.
   if (!path.length || path.some((seg) => !SAFE_SEGMENT.test(seg) || seg === "." || seg === "..")) {
-    return NextResponse.json({ detail: "Caminho inválido." }, { status: 400 });
+    return NextResponse.json({ detail: "Invalid path." }, { status: 400 });
   }
   const targetUrl = new URL(`/api/${path.map(encodeURIComponent).join("/")}`, BACKEND_URL);
   targetUrl.search = request.nextUrl.search;
@@ -40,7 +40,7 @@ async function proxyRequest(
   if (request.method !== "GET" && request.method !== "HEAD") {
     const body = await request.text();
     if (body.length > MAX_BODY_BYTES) {
-      return NextResponse.json({ detail: "Corpo da requisição muito grande." }, { status: 413 });
+      return NextResponse.json({ detail: "Request body too large." }, { status: 413 });
     }
     if (body) {
       init.body = body;
@@ -61,7 +61,7 @@ async function proxyRequest(
     });
   } catch (error) {
     console.error("Backend proxy error:", error);
-    return NextResponse.json({ detail: "Erro ao conectar com o backend." }, { status: 502 });
+    return NextResponse.json({ detail: "Could not connect to the backend." }, { status: 502 });
   }
 }
 

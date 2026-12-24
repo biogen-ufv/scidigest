@@ -27,7 +27,7 @@ export function HealthBanner() {
             : "bg-amber-50 border-amber-200 text-amber-800"
         }`}
       >
-        Gemini: {health.gemini_configured ? "Ativo" : "Modo contingência (.env)"}
+        Gemini: {health.gemini_configured ? "Active" : "Fallback mode (.env)"}
       </span>
       <span
         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${
@@ -36,7 +36,7 @@ export function HealthBanner() {
             : "bg-amber-50 border-amber-200 text-amber-800"
         }`}
       >
-        Gmail SMTP: {health.smtp_configured ? "Configurado" : "Aguardando credenciais"}
+        Gmail SMTP: {health.smtp_configured ? "Configured" : "Waiting for credentials"}
       </span>
     </div>
   );

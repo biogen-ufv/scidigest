@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     smtp_use_ssl: bool = False
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from_name: str = "SciDigest Curadoria Científica"
+    smtp_from_name: str = "SciDigest Scientific Curation"
     smtp_from_email: str = ""
 
     # Scheduler & Curation Policy

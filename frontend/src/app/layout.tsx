@@ -3,14 +3,14 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SciDigest — Curadoria Científica Semanal Fundamentada",
+  title: "SciDigest — Grounded Weekly Scientific Curation",
   description:
-    "Descoberta acadêmica com validação de DOI (OpenAlex, PubMed, arXiv, Crossref), síntese estruturada via Gemini API e entrega semanal por e-mail.",
+    "Academic discovery with DOI validation (OpenAlex, PubMed, arXiv, Crossref), structured synthesis through the Gemini API and weekly e-mail delivery.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body className="min-h-screen flex flex-col antialiased">
         <header className="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-30">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -23,13 +23,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   SciDigest
                 </span>
                 <span className="hidden sm:inline-block ml-2 text-xs text-slate-500 border-l border-slate-200 pl-2">
-                  Curadoria Científica Verificada
+                  Verified Scientific Curation
                 </span>
               </div>
             </Link>
             <nav className="flex items-center gap-4 text-sm text-slate-600">
               <Link href="/" className="hover:text-teal-700 font-medium transition-colors">
-                Nova Assinatura
+                New Subscription
               </Link>
             </nav>
           </div>
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t border-slate-200 bg-white mt-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
             <span>SciDigest · OpenAlex + PubMed + arXiv + Crossref + Gemini API</span>
-            <span>Deduplicação semanal por DOI/URL canônica &middot; Entrega SMTP Gmail</span>
+            <span>Weekly deduplication by DOI/canonical URL &middot; Gmail SMTP delivery</span>
           </div>
         </footer>
       </body>

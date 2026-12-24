@@ -150,4 +150,4 @@ async def test_pipeline_deduplicates_across_weeks_and_blocks_hallucinations(db_s
     )
     assert "Mitogenômica com Nanopore" in subject
     assert "10.1186/s13059-026-01001-1" in plain
-    assert "Abrir Página Completa de Resumos" in html_body
+    assert "Open Full Digest Page" in html_body

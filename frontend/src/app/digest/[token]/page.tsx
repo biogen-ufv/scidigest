@@ -11,7 +11,7 @@ export default async function DigestPage({
     <Suspense
       fallback={
         <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
-          Carregando edição...
+          Loading issue...
         </div>
       }
     >

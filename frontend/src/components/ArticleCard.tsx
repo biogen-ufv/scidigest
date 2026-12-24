@@ -5,19 +5,19 @@ import { ArticleSummary, SOURCE_LABELS } from "@/lib/api";
 
 const VERIFICATION_BADGES: Record<string, { label: string; style: string }> = {
   verified_doi: {
-    label: "DOI Verificado",
+    label: "Verified DOI",
     style: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
   verified_pmid: {
-    label: "PubMed Verificado",
+    label: "Verified PubMed",
     style: "bg-sky-50 text-sky-800 border-sky-200",
   },
   verified_preprint: {
-    label: "Preprint Verificado",
+    label: "Verified Preprint",
     style: "bg-indigo-50 text-indigo-800 border-indigo-200",
   },
   grounded_web: {
-    label: "Web Fundamentada",
+    label: "Grounded Web",
     style: "bg-amber-50 text-amber-800 border-amber-200",
   },
 };
@@ -54,13 +54,13 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
             {SOURCE_LABELS[article.source_platform] ?? article.source_platform.toUpperCase()}
           </span>
           {article.published_date && (
-            <span className="text-slate-500">Publicado em {article.published_date}</span>
+            <span className="text-slate-500">Published on {article.published_date}</span>
           )}
           {article.journal && (
             <span className="text-slate-600 font-medium">· {article.journal}</span>
           )}
           <span className="ml-auto px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-semibold border border-teal-200">
-            Relevância {article.relevance_score.toFixed(1)}/10
+            Relevance {article.relevance_score.toFixed(1)}/10
           </span>
         </div>
 
@@ -79,7 +79,7 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
           {article.authors.length > 0 && (
             <p className="text-sm text-slate-500 mt-1.5">
               {article.authors.slice(0, 6).join(", ")}
-              {article.authors.length > 6 ? ` (+${article.authors.length - 6} autores)` : ""}
+              {article.authors.length > 6 ? ` (+${article.authors.length - 6} authors)` : ""}
             </p>
           )}
         </div>
@@ -87,7 +87,7 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
         {/* Executive Summary */}
         <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed">
           <div className="text-xs font-bold uppercase tracking-wider text-teal-800 mb-1">
-            Resumo Executivo
+            Executive Summary
           </div>
           {article.executive_summary}
         </div>
@@ -99,7 +99,7 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
             onClick={() => setExpanded((prev) => !prev)}
             className="text-xs font-semibold text-teal-700 hover:text-teal-900"
           >
-            {expanded ? "Ocultar análise detalhada ▲" : "Mostrar análise detalhada ▼"}
+            {expanded ? "Hide detailed analysis ▲" : "Show detailed analysis ▼"}
           </button>
 
           <div className="flex items-center gap-3">
@@ -108,7 +108,7 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
               onClick={handleCopyCitation}
               className="text-xs font-medium text-slate-500 hover:text-slate-900"
             >
-              {copied ? "Referência copiada ✓" : "Copiar referência"}
+              {copied ? "Reference copied ✓" : "Copy reference"}
             </button>
             <a
               href={article.canonical_url}
@@ -116,7 +116,7 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
             >
-              {article.doi ? `DOI: ${article.doi}` : "Abrir Artigo Original"} ↗
+              {article.doi ? `DOI: ${article.doi}` : "Open Original Article"} ↗
             </a>
           </div>
         </div>
@@ -125,21 +125,21 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
           <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-sm">
             <div className="space-y-1">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Problema &amp; Lacuna
+                Problem &amp; Gap
               </h4>
               <p className="text-slate-700 leading-relaxed">{article.problem_statement}</p>
             </div>
 
             <div className="space-y-1">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Abordagem / Metodologia
+                Approach / Methods
               </h4>
               <p className="text-slate-700 leading-relaxed">{article.methodology}</p>
             </div>
 
             <div className="sm:col-span-2 space-y-1.5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Principais Achados
+                Key Findings
               </h4>
               <ul className="list-disc pl-5 space-y-1 text-slate-700">
                 {article.key_findings.map((finding, i) => (
@@ -152,21 +152,21 @@ export function ArticleCard({ article, index }: { article: ArticleSummary; index
 
             <div className="space-y-1">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Limitações &amp; Impacto
+                Limitations &amp; Impact
               </h4>
               <p className="text-slate-700 leading-relaxed">{article.limitations_and_impact}</p>
             </div>
 
             <div className="space-y-1">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Relevância para seu Tópico
+                Relevance to your Topic
               </h4>
               <p className="text-slate-700 leading-relaxed">{article.relevance_to_topic}</p>
             </div>
 
             <div className="sm:col-span-2 pt-3 border-t border-slate-100">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                Referência Bibliográfica
+                Bibliographic Reference
               </h4>
               <p className="text-xs font-mono text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 break-words">
                 {article.bibliographic_reference}

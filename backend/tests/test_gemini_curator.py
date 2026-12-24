@@ -114,7 +114,7 @@ async def test_fallback_message_distinguishes_api_error_from_missing_key():
     assert service.last_synthesis_error is not None
     assert "503 UNAVAILABLE" in service.last_synthesis_error
     findings_joined = " ".join(result.selected_articles[0].key_findings)
-    assert "indisponibilidade temporária da API Gemini" in findings_joined
+    assert "Gemini API is temporarily unavailable" in findings_joined
     assert "configure GEMINI_API_KEY" not in findings_joined
 
 

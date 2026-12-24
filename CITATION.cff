@@ -1,0 +1,6 @@
+cff-version: 1.2.0
+message: "If you use SciDigest, please cite it as below."
+title: "SciDigest - Grounded weekly scientific curation"
+type: software
+license: MIT
+repository-code: "https://github.com/biogen-ufv/scidigest"

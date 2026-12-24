@@ -27,7 +27,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-scidigest}:${POSTGRES_PASSWORD:-scidigest_dev_password}@db:5432/${POSTGRES_DB:-scidigest}
-      APP_BASE_URL: ${APP_BASE_URL:-https://biogen.crp.ufv.br/scidigest}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8530/scidigest}
     depends_on:
       db:
         condition: service_healthy
@@ -54,7 +54,7 @@ services:
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000
       NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/scidigest}
-      NEXT_PUBLIC_APP_BASE_URL: ${APP_BASE_URL:-https://biogen.crp.ufv.br/scidigest}
+      NEXT_PUBLIC_APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8530/scidigest}
     depends_on:
       backend:
         condition: service_healthy
